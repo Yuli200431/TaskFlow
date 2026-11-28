@@ -160,3 +160,33 @@ Se comprobó que el botón Reintentar permite recuperar el listado remoto despu�
 Se conservó la navegación al detalle, la actualización mediante el gesto de deslizar hacia abajo y la opción de marcar tareas como completadas de manera local.
 
 Finalmente, se restauró el parámetro userId = 2 para mantener la consulta remota de tareas.
+
+## Sesión 10: Operaciones HTTP con POST, PATCH y DELETE
+
+En esta sesión se completó el flujo CRUD de TaskFlow mediante la integración de nuevas operaciones HTTP utilizando Dio y la API REST de JSONPlaceholder.
+
+### Funcionalidades implementadas
+
+- Creación de tareas desde un formulario mediante POST.
+- Edición del título de una tarea mediante PATCH.
+- Eliminación de tareas mediante DELETE.
+- Diálogo de confirmación antes de eliminar una tarea.
+- Validación del título durante la edición.
+- Mensajes de éxito y error mediante SnackBar.
+- Actualización del listado después de recibir una respuesta exitosa de la API.
+
+### Arquitectura
+
+Se mantuvo la arquitectura MVVM, incorporando las nuevas operaciones en las capas Service, Repository y ViewModel. También se actualizó el repositorio local para mantener la compatibilidad con el contrato TaskRepository.
+
+### Persistencia simulada
+
+JSONPlaceholder simula las operaciones de escritura, por lo que los cambios realizados mediante POST, PATCH y DELETE no se almacenan permanentemente en el servidor.
+
+Las modificaciones se mantienen temporalmente en memoria durante el uso de la aplicación. Al realizar una nueva consulta a la API, se recuperan los datos originales.
+
+La descripción y la prioridad de las tareas creadas se conservan localmente. La fecha opcional permanece disponible en el formulario, pero todavía no se incorpora al modelo Task.
+
+### Trabajo autónomo incremental
+
+Se implementó el flujo de creación, edición y eliminación de tareas, utilizando mapas JSON, diálogos de confirmación y mensajes de retroalimentación al usuario.
