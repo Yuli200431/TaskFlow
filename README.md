@@ -190,3 +190,40 @@ La descripción y la prioridad de las tareas creadas se conservan localmente. La
 ### Trabajo autónomo incremental
 
 Se implementó el flujo de creación, edición y eliminación de tareas, utilizando mapas JSON, diálogos de confirmación y mensajes de retroalimentación al usuario.
+
+## Sesión 11: Manejo de errores y recuperación
+
+En esta sesión se mejoró el manejo de errores de TaskFlow, permitiendo distinguir diferentes problemas durante la comunicación con la API REST de JSONPlaceholder y mostrar mensajes comprensibles al usuario.
+
+### Funcionalidades implementadas
+
+- Creación de la excepción personalizada `TaskFailure`.
+- Identificación de errores de conexión a Internet.
+- Manejo de tiempos de espera agotados.
+- Identificación de respuestas HTTP incorrectas.
+- Manejo de errores de formato y tipo de datos.
+- Mensajes personalizados mediante `errorMessage` y `SnackBar`.
+- Reintento de carga de tareas.
+- Control de operaciones simultáneas mediante `isSaving`.
+- Deshabilitación de acciones durante las solicitudes HTTP.
+- Indicadores visuales durante las operaciones de escritura.
+- Restablecimiento del estado de los botones mediante bloques `finally`.
+
+### Arquitectura
+
+Se mantuvo la arquitectura MVVM con Repository y Provider. El manejo de errores se centralizó en `RemoteTaskRepository` mediante el método privado `_execute()`, utilizado en las operaciones GET, POST, PATCH y DELETE.
+
+El ViewModel administra los estados de carga y guardado, mientras que las pantallas presentan los mensajes correspondientes sin realizar solicitudes HTTP directamente.
+
+### Trabajo autónomo incremental
+
+Se incorporaron mecanismos para distinguir errores de conexión y respuestas HTTP, evitar solicitudes simultáneas y permitir la recuperación de la aplicación mediante el reintento de carga.
+
+### Pruebas de funcionamiento
+
+- Error de conexión al desactivar Internet.
+- Error HTTP 404 mediante una ruta inexistente.
+- Recuperación de la carga al restablecer la conexión y la ruta original.
+- Control de envíos repetidos durante las operaciones CRUD.
+
+La ruta utilizada temporalmente para provocar el error HTTP debe restaurarse a `/todos` antes de publicar el avance.

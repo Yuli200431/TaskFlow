@@ -1,3 +1,7 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../core/task_failure.dart';
 import '../domain/task.dart';
 import 'task_api_service.dart';
 import 'task_repository.dart';
@@ -10,8 +14,10 @@ class RemoteTaskRepository implements TaskRepository {
 
   @override
   Future<List<Task>> getTasks() async {
-    _tasks = await _apiService.getTasks();
-    return List.unmodifiable(_tasks);
+    return _execute(() async {
+      _tasks = await _apiService.getTasks();
+      return List.unmodifiable(_tasks);
+    });
   }
 
   @override
@@ -27,33 +33,69 @@ class RemoteTaskRepository implements TaskRepository {
     String description,
     String priority,
   ) async {
-    final response = await _apiService.createTask(title);
+    return _execute(() async {
+      final response = await _apiService.createTask(title);
 
-    final task = Task(
-      id: response.id,
-      title: title,
-      description: description,
-      priority: priority,
-      isCompleted: false,
-      userId: response.userId,
-    );
+      final task = Task(
+        id: response.id,
+        title: title,
+        description: description,
+        priority: priority,
+        isCompleted: false,
+        userId: response.userId,
+      );
 
-    _tasks = [..._tasks, task];
-
-    return task;
+      _tasks = [..._tasks, task];
+      return task;
+    });
   }
 
   @override
   Future<void> updateTask(Task task) async {
-    await _apiService.updateTask(task);
-
-    save(task);
+    await _execute(() async {
+      await _apiService.updateTask(task);
+      save(task);
+    });
   }
 
   @override
   Future<void> deleteTask(int id) async {
-    await _apiService.deleteTask(id);
+    await _execute(() async {
+      await _apiService.deleteTask(id);
 
-    _tasks = _tasks.where((task) => task.id != id).toList();
+      _tasks = _tasks.where((task) => task.id != id).toList();
+    });
+  }
+
+  Future<T> _execute<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on DioException catch (error) {
+      debugPrint('Error HTTP: $error');
+
+      if (error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.receiveTimeout ||
+          error.type == DioExceptionType.sendTimeout) {
+        throw const TaskFailure('El servidor tardó demasiado.');
+      }
+
+      if (error.response?.statusCode != null) {
+        throw TaskFailure(
+          'La API respondió con HTTP ${error.response!.statusCode}.',
+        );
+      }
+
+      if (error.type == DioExceptionType.connectionError) {
+        throw const TaskFailure('Revisa tu conexión a internet.');
+      }
+
+      throw const TaskFailure('No se pudo comunicar con la API.');
+    } on FormatException catch (error) {
+      debugPrint('Error de formato: $error');
+      throw const TaskFailure('La API devolvió datos inesperados.');
+    } on TypeError catch (error) {
+      debugPrint('Error de tipo: $error');
+      throw const TaskFailure('La API devolvió datos inesperados.');
+    }
   }
 }
