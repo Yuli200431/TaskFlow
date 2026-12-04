@@ -227,3 +227,34 @@ Se incorporaron mecanismos para distinguir errores de conexión y respuestas HTT
 - Control de envíos repetidos durante las operaciones CRUD.
 
 La ruta utilizada temporalmente para provocar el error HTTP debe restaurarse a `/todos` antes de publicar el avance.
+- Deshabilitación del botón Guardar durante la creación de tareas.
+- Conservación de los datos del formulario ante errores de comunicación.
+- Cierre del formulario únicamente después de una creación exitosa.
+
+## Sesión 12: Pruebas unitarias y de widgets
+
+En esta sesión se incorporaron pruebas automatizadas para comprobar el funcionamiento de los componentes principales de TaskFlow sin depender de la conexión a Internet ni de la API REST de JSONPlaceholder.
+
+### Funcionalidades implementadas
+
+- Prueba unitaria de conversión de JSON al modelo Task.
+- Implementación de FakeTaskRepository con datos en memoria.
+- Prueba del estado vacío del ViewModel.
+- Prueba de manejo de errores y recuperación del ViewModel.
+- Prueba de validación del título obligatorio del formulario.
+- Prueba de visualización del estado vacío de la lista.
+- Prueba de visualización de errores y funcionamiento del botón Reintentar.
+
+### Trabajo autónomo incremental
+
+Se implementaron seis pruebas automatizadas: tres pruebas unitarias y tres pruebas de widgets. Estas utilizan un repositorio falso en memoria para comprobar el comportamiento de la aplicación sin realizar solicitudes HTTP reales.
+
+### Ejecución de pruebas
+
+```shell
+flutter analyze
+flutter test
+flutter test --no-pub
+```
+
+Las evidencias de ejecución se encuentran en `docs/evidencias/sesion12/`.
