@@ -258,3 +258,14 @@ flutter test --no-pub
 ```
 
 Las evidencias de ejecución se encuentran en `docs/evidencias/sesion12/`.
+
+## Sesión 13: Preferencias locales
+
+- Implementación de SharedPreferencesAsync.
+- Lectura y escritura asíncrona del nombre del usuario.
+- Pantalla de configuración para personalizar el nombre.
+- Recuperación del nombre después de reiniciar la aplicación.
+- Saludo personalizado en el encabezado del listado de tareas.
+
+El nombre se almacena localmente como una preferencia
+del usuario y no representa una sesión autenticada.

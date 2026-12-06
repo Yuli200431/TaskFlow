@@ -2,11 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/user_preferences.dart';
 import 'tasks_view_model.dart';
 import 'task_form_screen.dart';
 
-class TaskListScreen extends StatelessWidget {
-  const TaskListScreen({super.key});
+class TaskListScreen extends StatefulWidget {
+  const TaskListScreen({super.key, this.preferences});
+
+  final UserPreferences? preferences;
+
+  @override
+  State<TaskListScreen> createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends State<TaskListScreen> {
+  String _userName = 'Estudiante';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadName();
+  }
+
+  Future<void> _loadName() async {
+    final preferences = widget.preferences;
+
+    if (preferences == null) return;
+
+    try {
+      final name = await preferences.readName();
+
+      if (!mounted) return;
+
+      setState(() {
+        _userName = name;
+      });
+    } catch (error) {
+      debugPrint('Error al recuperar el nombre: $error');
+    }
+  }
+
+  Future<void> _openSettings() async {
+    await context.push('/settings');
+
+    if (!mounted) return;
+
+    await _loadName();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +69,46 @@ class TaskListScreen extends StatelessWidget {
                 : () => viewModel.loadTasks(),
             icon: const Icon(Icons.refresh),
           ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: viewModel.isSaving ? null : _openSettings,
+            icon: const Icon(Icons.settings),
+          ),
         ],
       ),
-      body: _buildBody(context, viewModel),
+
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            color: Theme.of(context).colorScheme.primaryContainer,
+            child: Row(
+              children: [
+                const Icon(Icons.account_circle_outlined, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '¡Hola, $_userName!',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Text('Organiza tus tareas del día.'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: _buildBody(context, viewModel)),
+        ],
+      ),
+
       floatingActionButton: FloatingActionButton.extended(
         onPressed:
             viewModel.isSaving ||
