@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/user_preferences.dart';
 import 'tasks_view_model.dart';
 import 'task_form_screen.dart';
+import 'task_search_controls.dart';
 
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key, this.preferences});
@@ -58,7 +59,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
       appBar: AppBar(
         title: Text(
           viewModel.tasks.isNotEmpty
-              ? 'Mis tareas (${viewModel.tasks.length})'
+              ? 'Mis tareas (${viewModel.visibleTasks.length})'
               : 'Mis tareas',
         ),
         actions: [
@@ -195,32 +196,75 @@ class _TaskListScreenState extends State<TaskListScreen> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => viewModel.loadTasks(),
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        itemCount: viewModel.tasks.length,
-        itemBuilder: (context, index) {
-          final task = viewModel.tasks[index];
+    return Column(
+      children: [
+        const TaskSearchControls(),
 
-          return Card(
-            child: ListTile(
-              leading: Icon(
-                task.isCompleted
-                    ? Icons.check_circle
-                    : Icons.radio_button_unchecked,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Text(
+            '${viewModel.visibleTasks.length} de '
+            '${viewModel.tasks.length} tareas',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+
+        if (viewModel.visibleTasks.isEmpty)
+          const Expanded(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.search_off, size: 48),
+                    SizedBox(height: 12),
+                    Text(
+                      'No hay resultados para estos filtros.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
-              title: Text(task.title),
-              subtitle: Text('Prioridad: ${task.priority}'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: viewModel.isSaving
-                  ? null
-                  : () => context.push('/task/${task.id}'),
             ),
-          );
-        },
-      ),
+          )
+        else
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => viewModel.loadTasks(),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                itemCount: viewModel.visibleTasks.length,
+                itemBuilder: (context, index) {
+                  final task = viewModel.visibleTasks[index];
+
+                  return Card(
+                    child: ListTile(
+                      leading: Icon(
+                        task.isCompleted
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        semanticLabel: task.isCompleted
+                            ? 'Tarea completada'
+                            : 'Tarea pendiente',
+                      ),
+                      title: Text(task.title),
+                      subtitle: Text(
+                        'Prioridad: ${task.priority}\n'
+                        'Estado: ${task.isCompleted ? "Completada" : "Pendiente"}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: viewModel.isSaving
+                          ? null
+                          : () => context.push('/task/${task.id}'),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

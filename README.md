@@ -269,3 +269,22 @@ Las evidencias de ejecución se encuentran en `docs/evidencias/sesion12/`.
 
 El nombre se almacena localmente como una preferencia
 del usuario y no representa una sesión autenticada.
+
+
+## Sesión 14: Búsqueda, filtros y accesibilidad básica
+
+- Búsqueda de tareas por título sin distinguir mayúsculas.
+- Filtro de tareas pendientes.
+- Combinación de búsqueda y filtro de estado.
+- Lista derivada sin modificar los datos originales.
+- Contador de tareas visibles.
+- Botón para limpiar filtros.
+- Mensaje cuando no existen coincidencias.
+- Etiquetas accesibles y tooltips.
+- Identificación textual y visual del estado de las tareas.
+- Conservación de las preferencias locales de la sesión 13.
+
+### Evidencias
+
+- [Filtros activos](docs/evidencias/sesion14/01_filtros_activos.png)
+- [Filtros limpiados](docs/evidencias/sesion14/02_filtros_limpiados.png)
