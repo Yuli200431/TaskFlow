@@ -1,6 +1,7 @@
-# taskflow
+# TaskFlow
 
-A new Flutter project.
+Aplicación móvil desarrollada con Flutter y Dart para la
+organización y gestión de tareas académicas.
 
 ## Getting Started
 
@@ -288,3 +289,127 @@ del usuario y no representa una sesión autenticada.
 
 - [Filtros activos](docs/evidencias/sesion14/01_filtros_activos.png)
 - [Filtros limpiados](docs/evidencias/sesion14/02_filtros_limpiados.png)
+
+
+## TaskFlow
+
+**Problema:** Necesidad de organizar las actividades académicas
+e identificar las tareas pendientes.
+
+**Usuario objetivo:** Estudiantes que necesitan planificar
+sus actividades y entregas semanales.
+
+## Requisitos
+
+- Flutter SDK.
+- Android SDK.
+- Emulador Android o teléfono Android.
+
+## Instalación
+
+Desde la raíz del proyecto, ejecutar:
+
+```shell
+flutter pub get
+flutter run
+```
+
+## Arquitectura
+
+TaskFlow utiliza la arquitectura MVVM y el patrón Repository.
+
+View → ViewModel → Repository → TaskApiService → API.
+
+- View: presenta la información al usuario.
+- ViewModel: administra el estado y las operaciones de las tareas.
+- Repository: gestiona el acceso a los datos.
+- TaskApiService: realiza las solicitudes HTTP mediante Dio.
+- API: proporciona los datos remotos.
+
+### Archivos y rutas
+
+| Archivo o ruta | Función |
+|---|---|
+| `lib/main.dart` | Punto de entrada de la aplicación. |
+| `lib/app/taskflow_app.dart` | Configuración y navegación. |
+| `lib/core/` | Tema, configuración, preferencias y manejo de errores. |
+| `lib/features/tasks/domain/task.dart` | Modelo de datos Task. |
+| `lib/features/tasks/data/task_repository.dart` | Contrato del repositorio. |
+| `lib/features/tasks/data/local_task_repository.dart` | Repositorio local. |
+| `lib/features/tasks/data/remote_task_repository.dart` | Repositorio remoto. |
+| `lib/features/tasks/data/task_api_service.dart` | Comunicación con la API. |
+| `lib/features/tasks/presentation/tasks_view_model.dart` | Gestión del estado. |
+| `lib/features/tasks/presentation/task_list_screen.dart` | Lista de tareas. |
+| `lib/features/tasks/presentation/task_detail_screen.dart` | Detalle de una tarea. |
+| `lib/features/tasks/presentation/task_form_screen.dart` | Formulario de tareas. |
+| `lib/features/tasks/presentation/task_search_controls.dart` | Búsqueda y filtros. |
+| `test/` | Pruebas automatizadas. |
+
+Para comprender el proyecto, comenzar por `lib/main.dart`
+y continuar con las capas de `lib/features/tasks/`.
+
+## API y limitaciones
+
+- API: JSONPlaceholder.
+- URL base: https://jsonplaceholder.typicode.com
+- Usuario de prueba: `userId = 2`.
+
+### Endpoints
+
+| Método | Endpoint | Operación |
+|---|---|---|
+| GET | `/todos?userId=2` | Listar tareas. |
+| POST | `/todos` | Crear una tarea. |
+| PATCH | `/todos/:id` | Actualizar una tarea. |
+| DELETE | `/todos/:id` | Eliminar una tarea. |
+
+### Campos JSON
+
+- `userId`: identificador del usuario.
+- `id`: identificador de la tarea.
+- `title`: título de la tarea.
+- `completed`: estado de finalización.
+
+El campo `completed` se convierte en `isCompleted`.
+La descripción y la prioridad se complementan desde
+el modelo Task.
+
+### Limitaciones
+
+JSONPlaceholder simula las operaciones POST, PATCH y DELETE.
+Los cambios se mantienen temporalmente en memoria y no
+se almacenan permanentemente en el servidor.
+
+Al consultar nuevamente la API, se recuperan los datos
+originales. El cambio directo del estado de finalización
+se realiza localmente.
+
+## Pruebas
+
+```shell
+flutter analyze
+flutter test
+```
+
+Resultados obtenidos:
+
+- No issues found!
+- +6: All tests passed!
+
+## Capturas
+
+### Lista
+
+![Lista](docs/evidencias/sesion15/lista.png)
+
+### Detalle
+
+![Detalle](docs/evidencias/sesion15/detalle.png)
+
+### Formulario
+
+![Formulario](docs/evidencias/sesion15/formulario.png)
+
+### Manejo de errores
+
+![Manejo de errores](docs/evidencias/sesion15/error.png)
