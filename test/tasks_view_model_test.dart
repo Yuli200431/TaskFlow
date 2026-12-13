@@ -5,9 +5,7 @@ import 'fake_task_repository.dart';
 
 void main() {
   test('lista vacía después de cargar cero tareas', () async {
-    final model = TasksViewModel(
-      FakeTaskRepository([]),
-    );
+    final model = TasksViewModel(FakeTaskRepository([]));
 
     addTearDown(model.dispose);
 
@@ -20,10 +18,7 @@ void main() {
   });
 
   test('maneja un error de conexión y permite recuperarse', () async {
-    final repository = FakeTaskRepository(
-      [],
-      shouldFail: true,
-    );
+    final repository = FakeTaskRepository([], shouldFail: true);
 
     final model = TasksViewModel(repository);
 
@@ -31,10 +26,7 @@ void main() {
 
     await model.loadTasks();
 
-    expect(
-      model.errorMessage,
-      'Revisa tu conexión a internet.',
-    );
+    expect(model.errorMessage, 'Revisa tu conexión a internet.');
     expect(model.isLoading, isFalse);
     expect(model.tasks, isEmpty);
     expect(model.isEmpty, isFalse);

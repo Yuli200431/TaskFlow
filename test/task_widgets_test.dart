@@ -10,18 +10,14 @@ import 'fake_task_repository.dart';
 
 void main() {
   testWidgets('formulario pide un título', (tester) async {
-    final model = TasksViewModel(
-      FakeTaskRepository([]),
-    );
+    final model = TasksViewModel(FakeTaskRepository([]));
 
     addTearDown(model.dispose);
 
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>.value(
         value: model,
-        child: const MaterialApp(
-          home: TaskFormScreen(),
-        ),
+        child: const MaterialApp(home: TaskFormScreen()),
       ),
     );
 
@@ -33,18 +29,13 @@ void main() {
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('El título de la tarea es obligatorio.'),
-      findsOneWidget,
-    );
+    expect(find.text('El título de la tarea es obligatorio.'), findsOneWidget);
 
     expect(model.tasks, isEmpty);
   });
 
   testWidgets('lista muestra estado vacío', (tester) async {
-    final model = TasksViewModel(
-      FakeTaskRepository([]),
-    );
+    final model = TasksViewModel(FakeTaskRepository([]));
 
     addTearDown(model.dispose);
 
@@ -53,9 +44,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>.value(
         value: model,
-        child: const MaterialApp(
-          home: TaskListScreen(),
-        ),
+        child: const MaterialApp(home: TaskListScreen()),
       ),
     );
 
@@ -64,17 +53,11 @@ void main() {
       findsOneWidget,
     );
 
-    expect(
-      find.text('Actualizar'),
-      findsOneWidget,
-    );
+    expect(find.text('Actualizar'), findsOneWidget);
   });
 
   testWidgets('lista muestra error y permite reintentar', (tester) async {
-    final repository = FakeTaskRepository(
-      [],
-      shouldFail: true,
-    );
+    final repository = FakeTaskRepository([], shouldFail: true);
 
     final model = TasksViewModel(repository);
 
@@ -85,21 +68,13 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>.value(
         value: model,
-        child: const MaterialApp(
-          home: TaskListScreen(),
-        ),
+        child: const MaterialApp(home: TaskListScreen()),
       ),
     );
 
-    expect(
-      find.text('Revisa tu conexión a internet.'),
-      findsOneWidget,
-    );
+    expect(find.text('Revisa tu conexión a internet.'), findsOneWidget);
 
-    expect(
-      find.text('Reintentar'),
-      findsOneWidget,
-    );
+    expect(find.text('Reintentar'), findsOneWidget);
 
     repository.shouldFail = false;
 
@@ -111,9 +86,6 @@ void main() {
       findsOneWidget,
     );
 
-    expect(
-      find.text('Revisa tu conexión a internet.'),
-      findsNothing,
-    );
+    expect(find.text('Revisa tu conexión a internet.'), findsNothing);
   });
 }
